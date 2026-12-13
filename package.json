@@ -1,15 +1,15 @@
 {
   "name": "outgrid",
   "version": "1.0.0",
-  "description": "A CSS layout grid with full-bleed breakouts and a global setup through custom properties. Plain CSS, with an optional Tailwind CSS v4 entry.",
+  "type": "module",
+  "description": "A layout foundation: a frame grid with full-bleed breakouts, defined in a config and compiled to static CSS, driven by data attributes.",
   "keywords": [
     "css",
     "grid",
     "layout",
     "full-bleed",
     "breakout",
-    "subgrid",
-    "tailwindcss"
+    "subgrid"
   ],
   "license": "MIT",
   "author": "Roberto Attanasio",
@@ -22,38 +22,44 @@
     "url": "https://github.com/robertoattanasio/outgrid/issues"
   },
   "files": [
-    "src"
+    "dist"
   ],
   "workspaces": [
     "."
   ],
-  "sideEffects": [
-    "**/*.css"
-  ],
+  "bin": {
+    "outgrid": "./dist/cli.js"
+  },
   "exports": {
-    ".": {
-      "style": "./src/grid.css",
-      "default": "./src/grid.css"
+    "./config": {
+      "types": "./dist/config.d.ts",
+      "default": "./dist/config.js"
     },
-    "./tailwind": {
-      "style": "./src/tailwind.css",
-      "default": "./src/tailwind.css"
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "default": "./dist/vite.js"
     }
   },
   "scripts": {
+    "ts:check": "tsc --noEmit",
+    "build": "tsc",
+    "dev": "tsc --watch --preserveWatchOutput",
     "changeset:add": "changeset",
     "changeset:bump": "changeset version",
-    "build:release": "npm pack && changeset publish && git push --follow-tags"
+    "build:release": "npm run build && npm pack && changeset publish && git push --follow-tags"
   },
   "peerDependencies": {
-    "tailwindcss": "^4.0.0"
+    "vite": ">=6.0.0"
   },
   "peerDependenciesMeta": {
-    "tailwindcss": {
+    "vite": {
       "optional": true
     }
   },
   "devDependencies": {
-    "@changesets/cli": "^2.31.1"
+    "@changesets/cli": "^2.31.1",
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2"
   }
 }

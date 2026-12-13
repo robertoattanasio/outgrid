@@ -1,31 +1,34 @@
 # outgrid
 
-A CSS layout grid with full-bleed breakouts, set up globally through custom properties. Public package on npm.
+A layout foundation: a frame grid with full-bleed breakouts, declared in a config and compiled to static CSS, driven by data attributes. Public package on npm.
 
 ## Docs
 
-- [README.md](./README.md): install, links to the docs.
-- [docs/](./docs/): one file per group of classes, the custom properties and the Tailwind CSS entry, plus [scripts.md](./docs/scripts.md) and [release.md](./docs/release.md).
+- [README.md](./README.md): install, the two words, links to the docs.
+- [docs/](./docs/): one file per part — the config, the attributes, each attribute, the custom properties, the output, the integrations, Tailwind CSS, the migration from 1.x — plus [scripts.md](./docs/scripts.md) and [release.md](./docs/release.md).
 
-Read the relevant doc before changing the package. When a class or a property changes, update its doc in the same change.
+Read the relevant doc before changing the package. When an attribute, a value or a config key changes, update its doc in the same change.
 
 ## Structure
 
 ```
 src/
-  grid.css       the plain CSS entry, "outgrid"
-  tailwind.css   the Tailwind CSS v4 entry, "outgrid/tailwind"
+  config.ts      defineOutgrid and the config types, "outgrid/config"
+  compile.ts     the compiler: config and sources → CSS, types, config
+  vite.ts        the Vite plugin, "outgrid/vite"
+  cli.ts         the CLI, "npx outgrid"
 docs/
 ```
 
 ## Conventions
 
-- The two entries declare the same custom properties and the same classes, with the same declarations. A change to one is made to the other in the same change.
-- In `grid.css` a class is a plain rule. In `tailwind.css` it's an `@utility` and the custom properties sit in `@layer base`.
-- Every selector is wrapped in `:where()`: specificity 0.
-- Custom properties are prefixed `--og-`, classes `og-`.
-- Everything is set through custom properties: no hard-coded size in a class.
-- `og-grid` recomputes `--og-frame-gap` on itself, so overrides set on the grid apply.
+- The compiler is one function, `writeOutgrid`; the plugin and the CLI only call it. A change to what is generated is a change to `compile.ts`.
+- The package ships no CSS and no runtime: everything is generated from the project's config, in `dist` only.
+- Attributes are prefixed `data-og`, custom properties `--og-`.
+- Everything the CSS computes with goes through custom properties: no hard-coded size in a rule.
+- Every selector is wrapped in `:where()` and every rule sits in `@layer outgrid`: a project class always wins.
+- A value that doesn't apply at a breakpoint is written as `revert-layer`, so a value fully replaces the one below it.
 - Inline properties are logical: `margin-inline`, `padding-inline-start`.
-- No build, no JavaScript. Tailwind CSS is an optional peer dependency.
+- Only the config can stop the compiler. An attribute value it can't read is skipped without a message. See [docs/attribute.md](./docs/attribute.md).
+- Written in TypeScript, built with `tsc`. Vite is an optional peer dependency.
 - No comments in the code unless asked.

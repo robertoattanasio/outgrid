@@ -1,31 +1,21 @@
-# Tailwind CSS entry
+# Tailwind CSS
 
-`outgrid/tailwind` declares the same classes as Tailwind CSS utilities.
+Outgrid has no Tailwind entry and no plugin: layout lives in the attributes, and the generated CSS is plain CSS. A project that uses Tailwind imports it like any other:
 
 ```css
 @import "tailwindcss";
-@import "outgrid/tailwind";
+@import "./outgrid.css";
 ```
 
-## Differences from the plain CSS entry
+So that the variants of the two match, write the breakpoints of the [config](./config.md) in the theme, with the same names:
 
-|                   | `outgrid`   | `outgrid/tailwind`                          |
-| ----------------- | ----------- | ------------------------------------------- |
-| Custom properties | on `:root`  | on `:root`, in `@layer base`                |
-| Classes           | plain rules | `@utility`, in Tailwind's `utilities` layer |
-| Variants          | no          | yes: `md:og-view`, `hover:og-frame`         |
-| Generated         | always      | only the classes the project uses           |
-
-## Behavior
-
-- Needs Tailwind CSS v4: it's an optional peer dependency.
-- The rules inside each utility sit under `:where()`: specificity 0, like the plain entry. A Tailwind utility on the same property wins: `px-6` overrides the padding of `og-pad-frame`, so set one or the other.
-- The custom properties are set the same way: on `:root` or on any element, with plain CSS or arbitrary properties such as `[--og-columns:4]`.
-
-## Example
-
-```html
-<section class="og-grid [--og-columns:4] md:[--og-columns:12]">
-  <img class="og-view md:og-frame" src="/cover.webp" alt="" />
-</section>
+```css
+@theme {
+  --breakpoint-768: 768px;
+  --breakpoint-1080: 1080px;
+}
 ```
+
+Tailwind's `768:` and Outgrid's `768:` then mean the same width. Names are free on both sides: `md`, `tablet`, a number.
+
+Tailwind utilities override the generated rules on their own: every Outgrid selector sits under `:where()`, in the `outgrid` layer.

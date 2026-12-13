@@ -1,6 +1,6 @@
 # outgrid
 
-Outgrid is a CSS layout grid for pages that need both a readable content width and elements that can stretch to the edges of the screen. It uses custom properties for its global settings, and works as plain CSS or with an optional Tailwind CSS v4 entry.
+Outgrid is a layout foundation for pages that need both a readable content width and elements that can stretch to the edges of the screen. One config declares the frame, the columns, the gutters and the breakpoints; the markup declares where each element sits, in data attributes; a compiler reads both and writes the CSS, the TypeScript types and the breakpoints the code reads. Nothing runs in the browser.
 
 Package: [npmjs.com/package/outgrid](https://www.npmjs.com/package/outgrid)
 
@@ -12,32 +12,54 @@ Documentation: [outgrid.robertoattanasio.com](https://outgrid.robertoattanasio.c
 npm install outgrid
 ```
 
-Once it’s installed, import the entry that matches your setup in your main stylesheet.
+With Vite, the config is the argument of the plugin, in `vite.config.ts`:
 
-Plain CSS:
+```ts
+import { outgrid } from "outgrid/vite";
 
-```css
-@import "outgrid";
+export default defineConfig({
+  plugins: [
+    outgrid({
+      breakpoint: { 768: "768px", 1080: "1080px" },
+      frame: { maxWidth: "90rem", padding: { base: "1rem", 768: "1.5rem" } },
+      column: { base: 4, 768: 12 },
+      gutter: { x: "clamp(0.5rem, 2.2vw, 2rem)", y: "clamp(0.5rem, 2.2vw, 2rem)" },
+      source: ["src/**/*.{ts,tsx}"],
+      output: {
+        css: "src/css/outgrid.css",
+        type: "src/gen/outgrid.d.ts",
+        config: { path: "src/config/outgrid.config.ts" },
+      },
+    }),
+  ],
+});
 ```
 
-For Tailwind CSS v4, import Outgrid after Tailwind:
+Then import the generated CSS once, from the main stylesheet, after the layers it must follow:
 
 ```css
-@import "tailwindcss";
-@import "outgrid/tailwind";
+@layer base, components, outgrid;
+
+@import "./outgrid.css";
 ```
+
+Outgrid ships no CSS of its own: the only CSS is the one compiled from the project's config. Without a config there is nothing.
 
 ## API
 
-Two words name the two widths Outgrid works with. The **frame** is the readable width of the content: centred, capped at `--og-max-width`, kept off the edges by `--og-padding`. The **view** is the full width of the screen. Outgrid provides the grid and the container, which hold the frame, classes that take an element out to the view, and padding that brings its content back to the frame. You can find the details for each part here:
+Two words name the two widths Outgrid works with. The **frame** is the readable width of the content: centred, capped at the max width, kept off the edges by the padding. The **view** is the full width of the screen. Outgrid provides the grid and the container, which hold the frame, values that take an element out to the view, and padding that brings its content back to the frame. Every value can change per breakpoint, in the attribute itself: `data-og-break="view 768:frame"`.
 
-- [Custom properties](./docs/custom-properties.md)
-- [og-grid](./docs/grid.md)
-- [og-subgrid](./docs/subgrid.md)
-- [og-container](./docs/container.md)
-- [Breakouts](./docs/breakouts.md): `og-view`, `og-view-start`, `og-view-end`, `og-frame`
-- [Frame padding](./docs/frame-padding.md): `og-pad-frame`, `og-pad-frame-start`, `og-pad-frame-end`
-- [Tailwind CSS entry](./docs/tailwind.md)
+- [Config](./docs/config.md): breakpoints, frame, columns, gutters, sources, output
+- [Attributes](./docs/attribute.md): the syntax, the valid values, how the compiler reads them
+- [data-og](./docs/structure.md): `grid`, `subgrid`, `container`, `none`
+- [data-og-break](./docs/breakout.md): `view`, `view-start`, `view-end`, `frame`
+- [data-og-pad](./docs/frame-padding.md): `frame`, `frame-start`, `frame-end`, `none`
+- [data-og-col, data-og-row](./docs/placement.md): where an element sits on the grid
+- [Custom properties](./docs/custom-properties.md): what the config fills, and how to change one grid locally
+- [Output](./docs/output.md): the three generated files
+- [Integration](./docs/integration.md): the Vite plugin and the CLI
+- [Tailwind CSS](./docs/tailwind.md)
+- [Migration from 1.x](./docs/migration.md)
 
 ## Scripts
 

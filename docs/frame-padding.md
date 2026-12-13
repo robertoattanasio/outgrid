@@ -1,26 +1,26 @@
-# Frame padding
+# data-og-pad
 
-Classes that pad an element by `--og-frame-gap`, so its box reaches the view while its content stays on the frame.
+Padding as wide as the distance between the frame and the screen edge, `--og-frame-gap`: it brings the content of an element that reaches the view back onto the frame.
 
-| Class                | Property                                    |
-| -------------------- | ------------------------------------------- |
-| `og-pad-frame`       | `padding-inline: var(--og-frame-gap)`       |
-| `og-pad-frame-start` | `padding-inline-start: var(--og-frame-gap)` |
-| `og-pad-frame-end`   | `padding-inline-end: var(--og-frame-gap)`   |
+| Value         | Does                                  |
+| ------------- | ------------------------------------- |
+| `frame`       | padding up to the frame on both sides |
+| `frame-start` | at the start                          |
+| `frame-end`   | at the end                            |
+| `none`        | no padding from Outgrid               |
+
+```tsx
+<section data-og="grid">
+  <div data-og-break="view" data-og-pad="frame" className={CSS_BAND}>
+    …
+  </div>
+</section>
+```
 
 ## Behavior
 
-- On a full-width element, outside any grid, the content starts and ends where the frame does.
-- On an `og-view` element, the background reaches the edges and the content stays on the frame.
-- Padding is logical: in right-to-left layouts the start is on the right.
-- Styles sit under `:where()`: specificity 0.
-
-## Example
-
-```html
-<section class="og-grid">
-  <div class="og-view og-pad-frame" style="background: black">On the frame, background to the edges</div>
-</section>
-
-<footer class="og-pad-frame">On the frame, no grid needed</footer>
-```
+- The band reaches the screen edges, its background with it, and its content starts where the frame starts.
+- On a `data-og="subgrid"` that also breaks out to the view, the padding keeps its columns aligned with the page.
+- `none` reverts the padding, to switch it off at a breakpoint: `frame 768:none`.
+- Padding is logical (`padding-inline-start`, `padding-inline-end`).
+- It is independent of the structure and of the breakout: the three attributes can sit on the same element.
