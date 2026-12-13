@@ -1,0 +1,11 @@
+---
+"outgrid": major
+---
+
+A layout foundation: the classes become a config, a compiler and data attributes.
+
+- The config declares breakpoints, frame, columns and gutters, inline in the Vite plugin or in a file read by the CLI.
+- The markup declares the layout in `data-og`, `data-og-break`, `data-og-pad`, `data-og-col`, `data-og-row`, `data-og-columns` and `data-og-gutter-x` / `-y`, with the breakpoints inside the value.
+- The compiler writes the CSS, the TypeScript types of the attributes and the breakpoints the code reads.
+- New entries: `outgrid/vite`, `outgrid/config` and the `outgrid` CLI. The package ships no CSS and no runtime.
+- The Tailwind CSS entry is removed: a project using Tailwind declares the same breakpoints in `@theme`.
