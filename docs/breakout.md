@@ -2,6 +2,10 @@
 
 Whether an element stays on the frame or breaks out of it, to the view: for a child of a `data-og="grid"` or of a `data-og="subgrid"`.
 
+```ts
+"data-og-break"?: "view" | "view-start" | "view-end" | "frame";
+```
+
 | Value        | Columns                     | Margins                              |
 | ------------ | --------------------------- | ------------------------------------ |
 | `view`       | `frame-start` / `frame-end` | `-var(--og-frame-gap)` on both sides |

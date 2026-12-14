@@ -1,4 +1,4 @@
-# outgrid
+# Outgrid
 
 Outgrid is a layout foundation for pages that need both a readable content width and elements that can stretch to the edges of the screen. One config declares the frame, the columns, the gutters and the breakpoints; the markup declares where each element sits, in data attributes; a compiler reads both and writes the CSS, the TypeScript types and the breakpoints the code reads. Nothing runs in the browser.
 

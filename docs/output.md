@@ -80,7 +80,21 @@ The attributes read from the sources are not typed: their values are free.
 
 ## Config
 
-The breakpoints of the config, resolved by the compiler, as a value the code imports. The code never reads the config written by hand:
+The breakpoints of the config, resolved by the compiler, as a value the code imports. The code never reads the config written by hand.
+
+```ts
+const OUTGRID: {
+  breakpoint: Record<string, string>;
+  media: Record<string, string>;
+};
+```
+
+| Field        | Type                     |                                                      |
+| ------------ | ------------------------ | ---------------------------------------------------- |
+| `breakpoint` | `Record<string, string>` | each breakpoint's width, as in the config: `"768px"` |
+| `media`      | `Record<string, string>` | each breakpoint's query: `"(width >= 768px)"`        |
+
+The keys are the names of the breakpoints, and the name of the variable is `output.config.name`.
 
 ```ts
 import { OUTGRID } from "~/config/outgrid.config";

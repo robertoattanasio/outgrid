@@ -13,16 +13,31 @@ The markup declares the layout. Each attribute has one role, and its value is a 
 
 `view 768:frame` reads: on the view below 768, on the frame from 768 up.
 
-| Attribute          | Role                                          | Values                                      |
-| ------------------ | --------------------------------------------- | ------------------------------------------- |
-| `data-og`          | [structure](./structure.md)                   | `grid`, `subgrid`, `container`, `none`      |
-| `data-og-break`    | [breakout](./breakout.md)                     | `view`, `view-start`, `view-end`, `frame`   |
-| `data-og-pad`      | [frame padding](./frame-padding.md)           | `frame`, `frame-start`, `frame-end`, `none` |
-| `data-og-col`      | [placement](./placement.md)                   | `3/7`, `1/-1`, `span-4`, `7/frame-end`      |
-| `data-og-row`      | [placement](./placement.md)                   | the same                                    |
-| `data-og-columns`  | [columns of one grid](./custom-properties.md) | a number                                    |
-| `data-og-gutter-x` | [gutter of one grid](./custom-properties.md)  | a CSS length                                |
-| `data-og-gutter-y` | [gutter of one grid](./custom-properties.md)  | a CSS length                                |
+```ts
+type OutgridAttribute = {
+  "data-og"?: "grid" | "subgrid" | "container" | "none";
+  "data-og-break"?: "view" | "view-start" | "view-end" | "frame";
+  "data-og-pad"?: "frame" | "frame-start" | "frame-end" | "none";
+  "data-og-col"?: string;
+  "data-og-row"?: string;
+  "data-og-columns"?: string;
+  "data-og-gutter-x"?: string;
+  "data-og-gutter-y"?: string;
+};
+```
+
+| Prop               | Type                                                | Required | Default |                                                                                     |
+| ------------------ | --------------------------------------------------- | -------- | ------- | ----------------------------------------------------------------------------------- |
+| `data-og`          | `"grid" \| "subgrid" \| "container" \| "none"`      |          |         | the [structure](./structure.md)                                                     |
+| `data-og-break`    | `"view" \| "view-start" \| "view-end" \| "frame"`   |          |         | the [breakout](./breakout.md)                                                       |
+| `data-og-pad`      | `"frame" \| "frame-start" \| "frame-end" \| "none"` |          |         | the [frame padding](./frame-padding.md)                                             |
+| `data-og-col`      | `string`                                            |          |         | the [columns](./placement.md) it spans: `3/7`, `1/-1`, `span-4`, `7/frame-end`      |
+| `data-og-row`      | `string`                                            |          |         | the [rows](./placement.md) it spans, written as `data-og-col`                       |
+| `data-og-columns`  | `string`                                            |          |         | the [number of columns](./custom-properties.md) of one grid: `6`                    |
+| `data-og-gutter-x` | `string`                                            |          |         | the [gap between columns](./custom-properties.md) of one grid, a CSS length: `2rem` |
+| `data-og-gutter-y` | `string`                                            |          |         | the [gap between rows](./custom-properties.md) of one grid, a CSS length: `2rem`    |
+
+Every value can also be written per breakpoint, `"view 768:frame"`: the generated types list those forms too, see [Types](./output.md#types). The first three take a fixed list of values; the others take any value the compiler [finds in the sources](#values-read-from-the-sources).
 
 ## Rules
 
@@ -68,7 +83,7 @@ The other five attributes take any value, so the compiler reads the files in `so
 | --------------------------------------------------------------- | ----- |
 | `data-og-col="2/5"`, `data-og-col='2/5'`, `data-og-col={"2/5"}` | yes   |
 | `{ "data-og-col": "2/5" }` in data                              | yes   |
-| `` data-og-col={`${start}/7`} ``, `data-og-col={value}`         | no    |
+| ``data-og-col={`${start}/7`}``, `data-og-col={value}`           | no    |
 
 A value that comes from data is written in the data, under the attribute's name, and spread on the element:
 

@@ -2,6 +2,10 @@
 
 Padding as wide as the distance between the frame and the screen edge, `--og-frame-gap`: it brings the content of an element that reaches the view back onto the frame.
 
+```ts
+"data-og-pad"?: "frame" | "frame-start" | "frame-end" | "none";
+```
+
 | Value         | Does                                  |
 | ------------- | ------------------------------------- |
 | `frame`       | padding up to the frame on both sides |

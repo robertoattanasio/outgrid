@@ -2,14 +2,14 @@
 
 The [config](./config.md) fills these on `:root`, one declaration per breakpoint. They are what every rule computes with.
 
-| Property         | From                                                              |                                                 |
-| ---------------- | ----------------------------------------------------------------- | ----------------------------------------------- |
-| `--og-columns`   | `column`                                                          | number of columns                               |
-| `--og-max-width` | `frame.maxWidth`                                                  | width of the frame, without the padding         |
-| `--og-padding`   | `frame.padding`                                                   | space between the frame and the screen edges    |
-| `--og-gutter-x`  | `gutter.x`                                                        | gap between columns                             |
-| `--og-gutter-y`  | `gutter.y`                                                        | gap between rows                                |
-| `--og-frame-gap` | `max(var(--og-padding), calc((100vw - var(--og-max-width)) / 2))` | distance from the frame edge to the screen edge |
+| Property         | Type        | Required | Default                                                           |                                                 |
+| ---------------- | ----------- | -------- | ----------------------------------------------------------------- | ----------------------------------------------- |
+| `--og-columns`   | `<integer>` |          | `column`                                                          | number of columns                               |
+| `--og-max-width` | `<length>`  |          | `frame.maxWidth`                                                  | width of the frame, without the padding         |
+| `--og-padding`   | `<length>`  |          | `frame.padding`                                                   | space between the frame and the screen edges    |
+| `--og-gutter-x`  | `<length>`  |          | `gutter.x`                                                        | gap between columns                             |
+| `--og-gutter-y`  | `<length>`  |          | `gutter.y`                                                        | gap between rows                                |
+| `--og-frame-gap` | `<length>`  |          | `max(var(--og-padding), calc((100vw - var(--og-max-width)) / 2))` | distance from the frame edge to the screen edge |
 
 - `--og-frame-gap` is computed, not meant to be set. `data-og="grid"` computes it again on itself, so it follows overrides of `--og-max-width` and `--og-padding` set on the grid.
 - `--og-frame-gap` assumes the grid is as wide as the screen and centred.

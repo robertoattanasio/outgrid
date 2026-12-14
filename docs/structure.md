@@ -2,6 +2,10 @@
 
 The structure of an element: whether it holds the frame, and whether it has columns.
 
+```ts
+"data-og"?: "grid" | "subgrid" | "container" | "none";
+```
+
 | Value       | Does                                                                                                       |
 | ----------- | ---------------------------------------------------------------------------------------------------------- |
 | `grid`      | the frame grid: centred, capped, padded, with `--og-columns` columns between `frame-start` and `frame-end` |

@@ -2,6 +2,11 @@
 
 Where an element sits on the grid: `data-og-col` writes `grid-column`, `data-og-row` writes `grid-row`.
 
+```ts
+"data-og-col"?: string;
+"data-og-row"?: string;
+```
+
 ```tsx
 <section data-og="grid">
   <p data-og-col="1/-1 768:2/7" data-og-row="3">

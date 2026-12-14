@@ -1,6 +1,6 @@
 {
   "name": "outgrid",
-  "version": "2.0.0-next.0",
+  "version": "2.0.0-next.1",
   "type": "module",
   "description": "A layout foundation: a frame grid with full-bleed breakouts, defined in a config and compiled to static CSS, driven by data attributes.",
   "keywords": [
@@ -24,6 +24,7 @@
   "files": [
     "dist",
     "src",
+    "docs",
     "CHANGELOG.md"
   ],
   "workspaces": [
@@ -40,7 +41,10 @@
     "./vite": {
       "types": "./dist/vite.d.ts",
       "default": "./dist/vite.js"
-    }
+    },
+    "./README.md": "./README.md",
+    "./docs/*": "./docs/*",
+    "./package.json": "./package.json"
   },
   "scripts": {
     "ts:check": "tsc --noEmit",

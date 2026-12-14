@@ -11,6 +11,21 @@ The compiler is one function; the plugin and the CLI only call it. The package h
 ## Vite
 
 ```ts
+outgrid(config: OutgridConfig): Plugin
+```
+
+| Option   | Type            | Required | Default |                                       |
+| -------- | --------------- | -------- | ------- | ------------------------------------- |
+| `config` | `OutgridConfig` | yes      |         | the config, see [Config](./config.md) |
+
+Returns the Vite plugin.
+
+- Compiles when Vite starts, in dev and in build, and again when a file matching `source` is added, changed or removed.
+- The plugin is typed, so the config is checked in `vite.config.ts` and nothing else is needed.
+- When `vite.config.ts` changes, Vite restarts and the compiler runs again.
+- On `vite build` an error in the config fails the build. In dev it is written in the terminal, and the files generated last are kept.
+
+```ts
 import { outgrid } from "outgrid/vite";
 
 export default defineConfig({
@@ -18,28 +33,40 @@ export default defineConfig({
 });
 ```
 
-- Compiles when Vite starts, in dev and in build, and again when a file matching `source` is added, changed or removed.
-- The plugin is typed, so the config is checked in `vite.config.ts` and nothing else is needed.
-- When `vite.config.ts` changes, Vite restarts and the compiler runs again.
-- On `vite build` an error in the config fails the build. In dev it is written in the terminal, and the files generated last are kept.
-
 ## CLI
+
+```sh
+npx outgrid [file]
+```
+
+| Argument | Type     | Required | Default             |                                     |
+| -------- | -------- | -------- | ------------------- | ----------------------------------- |
+| `file`   | `string` |          | `outgrid.config.ts` | the path of the config file to read |
+
+- Reads the config file and compiles once.
+- Without an argument it looks for `outgrid.config.ts`, `outgrid.config.mjs` or `outgrid.config.js` at the root of the project, in this order.
+- It reads the default export, or the first export of the file.
+- It imports the TypeScript config directly: a `.ts` config needs Node 23.6 or later.
 
 ```sh
 npx outgrid
 npx outgrid config/outgrid.config.ts
 ```
 
-Reads a config file and compiles once. Without an argument it looks for `outgrid.config.ts`, `outgrid.config.mjs` or `outgrid.config.js` at the root of the project. It reads the default export, or the first export of the file.
-
-It imports the TypeScript config directly: a `.ts` config needs Node 23.6 or later.
-
 ## Config file
+
+```ts
+defineOutgrid(config: OutgridConfig): OutgridConfig
+```
+
+| Option   | Type            | Required | Default |                                       |
+| -------- | --------------- | -------- | ------- | ------------------------------------- |
+| `config` | `OutgridConfig` | yes      |         | the config, see [Config](./config.md) |
+
+Returns the config as it is: `defineOutgrid` only types it. The types are exported too: `OutgridConfig`, `OutgridValue`.
 
 ```ts
 import { defineOutgrid } from "outgrid/config";
 
 export default defineOutgrid({ … });
 ```
-
-`defineOutgrid` only types the config and returns it. The types are exported too: `OutgridConfig`, `OutgridValue`.

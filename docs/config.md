@@ -5,38 +5,31 @@ One config declares the layout of the project. Outgrid has no default values: th
 With Vite the config is written inline, as the argument of the plugin, in `vite.config.ts`. Without Vite it is a file, read by the CLI: see [Integration](./integration.md).
 
 ```ts
-outgrid({
-  breakpoint: {
-    480: "480px",
-    768: "768px",
-    1080: "1080px",
-  },
-  frame: {
-    maxWidth: "90rem",
-    padding: { base: "1rem", 768: "1.5rem" },
-  },
-  column: { base: 4, 768: 12 },
-  gutter: {
-    x: "clamp(0.5rem, 2.2vw, 2rem)",
-    y: "clamp(0.5rem, 2.2vw, 2rem)",
-  },
-  source: ["src/**/*.{ts,tsx}"],
-  output: {
-    css: "src/css/outgrid.css",
-    type: "src/gen/outgrid.d.ts",
-    config: { path: "src/config/outgrid.config.ts", name: "OUTGRID" },
-  },
-});
+type OutgridConfig = {
+  breakpoint: Record<string, string>;
+  frame: { maxWidth: OutgridValue<string>; padding: OutgridValue<string> };
+  column: OutgridValue<number>;
+  gutter: { x: OutgridValue<string>; y: OutgridValue<string> };
+  source: string[];
+  output?: { css?: string; type?: string; config?: { path?: string; name?: string } };
+};
+
+type OutgridValue<Value> = Value | { base: Value; [breakpoint: string]: Value };
 ```
 
-| Key          | Holds                                                                                 |
-| ------------ | ------------------------------------------------------------------------------------- |
-| `breakpoint` | named widths, in ascending order. The names are free: `768`, `md`, `tablet`           |
-| `frame`      | `maxWidth`, the width of the frame, and `padding`, its distance from the screen edges |
-| `column`     | number of columns of the grid                                                         |
-| `gutter`     | `x`, the gap between columns, and `y`, the gap between rows                           |
-| `source`     | globs of the files the compiler reads for the attributes with free values             |
-| `output`     | optional: where the three generated files go, see [Output](./output.md)               |
+| Option               | Type                     | Required | Default        |                                                                             |
+| -------------------- | ------------------------ | -------- | -------------- | --------------------------------------------------------------------------- |
+| `breakpoint`         | `Record<string, string>` | yes      |                | named widths, in ascending order. The names are free: `768`, `md`, `tablet` |
+| `frame.maxWidth`     | `OutgridValue<string>`   | yes      |                | the width of the frame                                                      |
+| `frame.padding`      | `OutgridValue<string>`   | yes      |                | the distance of the frame from the screen edges                             |
+| `column`             | `OutgridValue<number>`   | yes      |                | the number of columns of the grid                                           |
+| `gutter.x`           | `OutgridValue<string>`   | yes      |                | the gap between columns                                                     |
+| `gutter.y`           | `OutgridValue<string>`   | yes      |                | the gap between rows                                                        |
+| `source`             | `string[]`               | yes      |                | globs of the files the compiler reads for the attributes with free values   |
+| `output.css`         | `string`                 |          | `outgrid.css`  | where the CSS goes, see [Output](./output.md)                               |
+| `output.type`        | `string`                 |          | `outgrid.d.ts` | where the types of the attributes go                                        |
+| `output.config.path` | `string`                 |          | `outgrid.ts`   | where the breakpoints for the code go                                       |
+| `output.config.name` | `string`                 |          | `OUTGRID`      | the name of the variable they are exported as                               |
 
 The config only holds layout. Colours, type and spacing stay in the project.
 
@@ -78,3 +71,30 @@ The config is the only place where the compiler stops, and only when it can't kn
 `vite build` and the CLI fail. The dev server writes the error in the terminal and keeps the files it generated last, so the app keeps running while the config is being written.
 
 What the config writes in the CSS is not checked further: a value is written as it is, and the browser ignores what it doesn't understand.
+
+## Example
+
+```ts
+outgrid({
+  breakpoint: {
+    480: "480px",
+    768: "768px",
+    1080: "1080px",
+  },
+  frame: {
+    maxWidth: "90rem",
+    padding: { base: "1rem", 768: "1.5rem" },
+  },
+  column: { base: 4, 768: 12 },
+  gutter: {
+    x: "clamp(0.5rem, 2.2vw, 2rem)",
+    y: "clamp(0.5rem, 2.2vw, 2rem)",
+  },
+  source: ["src/**/*.{ts,tsx}"],
+  output: {
+    css: "src/css/outgrid.css",
+    type: "src/gen/outgrid.d.ts",
+    config: { path: "src/config/outgrid.config.ts", name: "OUTGRID" },
+  },
+});
+```
