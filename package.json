@@ -1,6 +1,6 @@
 {
   "name": "outgrid",
-  "version": "2.0.0-next.1",
+  "version": "2.0.0",
   "type": "module",
   "description": "A layout foundation: a frame grid with full-bleed breakouts, defined in a config and compiled to static CSS, driven by data attributes.",
   "keywords": [
