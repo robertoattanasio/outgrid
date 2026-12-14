@@ -5,31 +5,34 @@ One config declares the layout of the project. Outgrid has no default values: th
 With Vite the config is written inline, as the argument of the plugin, in `vite.config.ts`. Without Vite it is a file, read by the CLI: see [Integration](./integration.md).
 
 ```ts
-type OutgridConfig = {
-  breakpoint: Record<string, string>;
-  frame: { maxWidth: OutgridValue<string>; padding: OutgridValue<string> };
-  column: OutgridValue<number>;
-  gutter: { x: OutgridValue<string>; y: OutgridValue<string> };
+type OutgridConfig<Breakpoint extends string | number = string> = {
+  breakpoint: Record<Breakpoint, string>;
+  frame: { maxWidth: OutgridValue<Breakpoint, string>; padding: OutgridValue<Breakpoint, string> };
+  column: OutgridValue<Breakpoint, number>;
+  gutter: { x: OutgridValue<Breakpoint, string>; y: OutgridValue<Breakpoint, string> };
   source: string[];
   output?: { css?: string; type?: string; config?: { path?: string; name?: string } };
 };
 
-type OutgridValue<Value> = Value | { base: Value; [breakpoint: string]: Value };
+type OutgridValue<Breakpoint extends string | number, Value> =
+  Value | ({ base: Value } & { [Name in Breakpoint]?: Value });
 ```
 
-| Option               | Type                     | Required | Default        |                                                                             |
-| -------------------- | ------------------------ | -------- | -------------- | --------------------------------------------------------------------------- |
-| `breakpoint`         | `Record<string, string>` | yes      |                | named widths, in ascending order. The names are free: `768`, `md`, `tablet` |
-| `frame.maxWidth`     | `OutgridValue<string>`   | yes      |                | the width of the frame                                                      |
-| `frame.padding`      | `OutgridValue<string>`   | yes      |                | the distance of the frame from the screen edges                             |
-| `column`             | `OutgridValue<number>`   | yes      |                | the number of columns of the grid                                           |
-| `gutter.x`           | `OutgridValue<string>`   | yes      |                | the gap between columns                                                     |
-| `gutter.y`           | `OutgridValue<string>`   | yes      |                | the gap between rows                                                        |
-| `source`             | `string[]`               | yes      |                | globs of the files the compiler reads for the attributes with free values   |
-| `output.css`         | `string`                 |          | `outgrid.css`  | where the CSS goes, see [Output](./output.md)                               |
-| `output.type`        | `string`                 |          | `outgrid.d.ts` | where the types of the attributes go                                        |
-| `output.config.path` | `string`                 |          | `outgrid.ts`   | where the breakpoints for the code go                                       |
-| `output.config.name` | `string`                 |          | `OUTGRID`      | the name of the variable they are exported as                               |
+`Breakpoint` is inferred from the keys of `breakpoint`: a value per breakpoint only accepts those keys, so `padding: { base: "1rem", 760: "1.5rem" }` is an error in the editor when the breakpoint is `768`.
+
+| Option               | Type                               | Required | Default        |                                                                             |
+| -------------------- | ---------------------------------- | -------- | -------------- | --------------------------------------------------------------------------- |
+| `breakpoint`         | `Record<Breakpoint, string>`       | yes      |                | named widths, in ascending order. The names are free: `768`, `md`, `tablet` |
+| `frame.maxWidth`     | `OutgridValue<Breakpoint, string>` | yes      |                | the width of the frame                                                      |
+| `frame.padding`      | `OutgridValue<Breakpoint, string>` | yes      |                | the distance of the frame from the screen edges                             |
+| `column`             | `OutgridValue<Breakpoint, number>` | yes      |                | the number of columns of the grid                                           |
+| `gutter.x`           | `OutgridValue<Breakpoint, string>` | yes      |                | the gap between columns                                                     |
+| `gutter.y`           | `OutgridValue<Breakpoint, string>` | yes      |                | the gap between rows                                                        |
+| `source`             | `string[]`                         | yes      |                | globs of the files the compiler reads for the attributes with free values   |
+| `output.css`         | `string`                           |          | `outgrid.css`  | where the CSS goes, see [Output](./output.md)                               |
+| `output.type`        | `string`                           |          | `outgrid.d.ts` | where the types of the attributes go                                        |
+| `output.config.path` | `string`                           |          | `outgrid.ts`   | where the breakpoints for the code go                                       |
+| `output.config.name` | `string`                           |          | `OUTGRID`      | the name of the variable they are exported as                               |
 
 The config only holds layout. Colours, type and spacing stay in the project.
 
@@ -66,7 +69,7 @@ A breakpoint without a value keeps the value of the one below it. A record witho
 
 ## Errors
 
-The config is the only place where the compiler stops, and only when it can't know what to generate: a missing key, a record without `base`, a key that is not a breakpoint, a breakpoint named `base`, an empty `source`, an empty output path, a config name that is not a JavaScript name.
+The config is the only place where the compiler stops, and only when it can't know what to generate: a missing key, a breakpoint named `base` or with a space, a colon or a quote in its name, a breakpoint width that is not a string, a record without `base`, a key that is not a breakpoint, a value in a record that is not a string or a number, an empty `source`, an empty output path, a config name that is not a JavaScript name.
 
 `vite build` and the CLI fail. The dev server writes the error in the terminal and keeps the files it generated last, so the app keeps running while the config is being written.
 

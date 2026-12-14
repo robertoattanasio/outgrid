@@ -11,12 +11,12 @@ The compiler is one function; the plugin and the CLI only call it. The package h
 ## Vite
 
 ```ts
-outgrid(config: OutgridConfig): Plugin
+outgrid<Breakpoint extends string | number>(config: OutgridConfig<Breakpoint>): Plugin
 ```
 
-| Option   | Type            | Required | Default |                                       |
-| -------- | --------------- | -------- | ------- | ------------------------------------- |
-| `config` | `OutgridConfig` | yes      |         | the config, see [Config](./config.md) |
+| Option   | Type                        | Required | Default |                                       |
+| -------- | --------------------------- | -------- | ------- | ------------------------------------- |
+| `config` | `OutgridConfig<Breakpoint>` | yes      |         | the config, see [Config](./config.md) |
 
 Returns the Vite plugin.
 
@@ -56,12 +56,12 @@ npx outgrid config/outgrid.config.ts
 ## Config file
 
 ```ts
-defineOutgrid(config: OutgridConfig): OutgridConfig
+defineOutgrid<Breakpoint extends string | number>(config: OutgridConfig<Breakpoint>): OutgridConfig<Breakpoint>
 ```
 
-| Option   | Type            | Required | Default |                                       |
-| -------- | --------------- | -------- | ------- | ------------------------------------- |
-| `config` | `OutgridConfig` | yes      |         | the config, see [Config](./config.md) |
+| Option   | Type                        | Required | Default |                                       |
+| -------- | --------------------------- | -------- | ------- | ------------------------------------- |
+| `config` | `OutgridConfig<Breakpoint>` | yes      |         | the config, see [Config](./config.md) |
 
 Returns the config as it is: `defineOutgrid` only types it. The types are exported too: `OutgridConfig`, `OutgridValue`.
 
