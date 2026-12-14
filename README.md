@@ -4,7 +4,7 @@ Outgrid is a layout foundation for pages that need both a readable content width
 
 Package: [npmjs.com/package/outgrid](https://www.npmjs.com/package/outgrid)
 
-Documentation: [outgrid.robertoattanasio.com](https://outgrid.robertoattanasio.com)
+Documentation: [dev.robertoattanasio.com/en/outgrid](https://dev.robertoattanasio.com/en/outgrid)
 
 ## Installation
 
