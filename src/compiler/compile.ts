@@ -1,7 +1,21 @@
 import { existsSync, globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
-import type { OutgridConfig } from "./config.js";
+import type { OutgridConfig } from "../config.js";
+import { ATTRIBUTE, CHILD, FRAME_GAP, OUTPUT, SOURCE_ATTRIBUTE, SOURCE_PATTERN } from "./compile.constant.js";
+import {
+  fail,
+  indent,
+  media,
+  query,
+  readFile,
+  readLength,
+  readRecord,
+  readValue,
+  rootDeclaration,
+  rule,
+} from "./compile.helper.js";
+import type { Setup, Usage } from "./compile.type.js";
 
 export const writeOutgrid = <Breakpoint extends string | number>(config: OutgridConfig<Breakpoint>, root: string) => {
   const setup = readConfig(config);
@@ -33,22 +47,6 @@ export const matchSource = <Breakpoint extends string | number>(
 
   return listSource(setup, root).includes(resolve(file));
 };
-
-type Setup = {
-  breakpoint: [string, string][];
-  property: [string, Record<string, string>][];
-  source: string[];
-  output: { css: string; type: string; config: string; name: string };
-};
-
-type Usage = {
-  attribute: string;
-  breakpoint: string;
-  token: string;
-  declaration: Declaration;
-};
-
-type Declaration = Record<string, string>;
 
 const writeChanged = (file: string, content: string) => {
   if (existsSync(file) && readFileSync(file, "utf8") === content) return file;
@@ -111,13 +109,6 @@ const readName = (value: unknown) => {
   return value as string;
 };
 
-const readFile = (value: unknown, key: string, fallback: string) => {
-  if (value === undefined) return fallback;
-  if (typeof value !== "string" || value === "") fail(`${key} must be the path of a file, such as "src/gen/outgrid.css"`);
-
-  return value as string;
-};
-
 const outputFile = (setup: Setup, root: string) => {
   return {
     css: resolve(root, setup.output.css),
@@ -167,61 +158,6 @@ const scanSource = (setup: Setup, root: string) => {
   return Array.from(usage.values());
 };
 
-const readFree = (value: string) => {
-  if (!/^[^;{}"'`]+$/.test(value)) return false;
-
-  return value.split("").reduce((depth, char) => {
-    if (depth < 0) return depth;
-    if (char === "(") return depth + 1;
-    if (char === ")") return depth - 1;
-
-    return depth;
-  }, 0) === 0;
-};
-
-const readLine = (value: string) => {
-  const part = value.split("/");
-
-  if (part.length > 2 || part.some((entry) => !/^(-?\d+|span-\d+|[a-z][a-z-]*)$/.test(entry))) return null;
-
-  return part.map((entry) => entry.replace(/^span-/, "span ")).join(" / ");
-};
-
-const readRecord = (value: unknown, key: string) => {
-  if (typeof value !== "object" || value === null) fail(`${key} is required`);
-
-  return value as Record<string, unknown>;
-};
-
-const readValue = (value: unknown, key: string, breakpoint: string[]) => {
-  if (typeof value === "string" || typeof value === "number") return { base: `${value}` };
-
-  const record = readRecord(value, key);
-
-  if (record.base === undefined) fail(`${key}.base is required: the value below the first breakpoint`);
-
-  return Object.fromEntries(
-    Object.entries(record).map(([name, entry]) => {
-      if (name !== "base" && !breakpoint.includes(name)) fail(`${key}.${name} is not a breakpoint of the config`);
-      if (typeof entry !== "string" && typeof entry !== "number") fail(`${key}.${name} must be a string or a number`);
-
-      return [name, `${entry}`];
-    }),
-  );
-};
-
-const readLength = (value: Record<string, string>) => {
-  return Object.fromEntries(Object.entries(value).map(([name, entry]) => [name, toLength(entry)]));
-};
-
-const toLength = (value: string) => {
-  return /^[+-]?0*\.?0+$/.test(value) ? "0px" : value;
-};
-
-const fail = (message: string): never => {
-  throw new Error(`outgrid: ${message}`);
-};
-
 const compileCss = (setup: Setup, usage: Usage[]) => {
   const block = [
     rule(":root", { ...rootDeclaration(setup, "base"), "--og-frame-gap": FRAME_GAP }),
@@ -261,39 +197,6 @@ const compileCss = (setup: Setup, usage: Usage[]) => {
   ].filter((entry) => entry !== "");
 
   return `@layer outgrid {\n${indent(block.join("\n\n"))}\n}\n`;
-};
-
-const rootDeclaration = (setup: Setup, name: string) => {
-  return Object.fromEntries(
-    setup.property.filter(([, value]) => value[name] !== undefined).map(([property, value]) => [property, value[name]]),
-  );
-};
-
-const rule = (selector: string, declaration: Declaration) => {
-  const line = Object.entries(declaration).map(([property, value]) => `  ${property}: ${value};`);
-
-  if (line.length === 0) return "";
-
-  return `${selector} {\n${line.join("\n")}\n}`;
-};
-
-const media = (width: string, ruleList: string[]) => {
-  const content = ruleList.filter((entry) => entry !== "");
-
-  if (content.length === 0) return "";
-
-  return `@media ${query(width)} {\n${indent(content.join("\n\n"))}\n}`;
-};
-
-const query = (width: string) => {
-  return `(width >= ${width})`;
-};
-
-const indent = (text: string) => {
-  return text
-    .split("\n")
-    .map((line) => (line === "" ? line : `  ${line}`))
-    .join("\n");
 };
 
 const compileConfig = (setup: Setup) => {
@@ -343,140 +246,3 @@ const compileType = (setup: Setup) => {
     "",
   ].join("\n");
 };
-
-const SOURCE_PATTERN = /(data-og-(?:columns|col|row|gutter-x|gutter-y))["']?\s*[:=]\s*\{?\s*(["'`])([^"'`]*)\2/g;
-
-const SOURCE_ATTRIBUTE: Record<string, (value: string) => Declaration | null> = {
-  "data-og-columns": (value) => {
-    return /^\d+$/.test(value) ? { "--og-columns": value } : null;
-  },
-  "data-og-gutter-x": (value) => {
-    return readFree(value) ? { "--og-gutter-x": toLength(value) } : null;
-  },
-  "data-og-gutter-y": (value) => {
-    return readFree(value) ? { "--og-gutter-y": toLength(value) } : null;
-  },
-  "data-og-col": (value) => {
-    const line = readLine(value);
-
-    return line ? { "grid-column": line } : null;
-  },
-  "data-og-row": (value) => {
-    const line = readLine(value);
-
-    return line ? { "grid-row": line } : null;
-  },
-};
-
-const OUTPUT = { css: "outgrid.css", type: "outgrid.d.ts", config: "outgrid.ts", name: "OUTGRID" };
-
-const REVERT = "revert-layer";
-
-const FRAME_GAP = "max(var(--og-padding), calc((100vw - var(--og-max-width)) / 2))";
-
-const VIEW_MARGIN = "calc(var(--og-frame-gap) * -1)";
-
-const CHILD: Declaration = {
-  "grid-column-start": "frame-start",
-  "grid-column-end": "frame-end",
-};
-
-const ATTRIBUTE: { name: string; type: string; value: Record<string, Declaration> }[] = [
-  {
-    name: "data-og",
-    type: "OutgridStructure",
-    value: {
-      grid: {
-        "--og-frame-gap": FRAME_GAP,
-        width: "100%",
-        "max-width": "calc(var(--og-max-width) + var(--og-padding) * 2)",
-        "margin-inline": "auto",
-        "padding-inline": "var(--og-padding)",
-        display: "grid",
-        "column-gap": "var(--og-gutter-x)",
-        "row-gap": "var(--og-gutter-y)",
-        "grid-template-columns":
-          "[frame-start] repeat(var(--og-columns), [col-start] minmax(0, 1fr) [col-end]) [frame-end]",
-      },
-      subgrid: {
-        ...CHILD,
-        width: REVERT,
-        "max-width": REVERT,
-        "margin-inline": REVERT,
-        "padding-inline": REVERT,
-        display: "grid",
-        "column-gap": REVERT,
-        "row-gap": "var(--og-gutter-y)",
-        "grid-template-columns": "subgrid",
-      },
-      container: {
-        width: "100%",
-        "max-width": "calc(var(--og-max-width) + var(--og-padding) * 2)",
-        "margin-inline": "auto",
-        "padding-inline": "var(--og-padding)",
-        display: REVERT,
-        "column-gap": REVERT,
-        "row-gap": REVERT,
-        "grid-template-columns": REVERT,
-      },
-      none: {
-        width: REVERT,
-        "max-width": REVERT,
-        "margin-inline": REVERT,
-        "padding-inline": REVERT,
-        display: REVERT,
-        "column-gap": REVERT,
-        "row-gap": REVERT,
-        "grid-template-columns": REVERT,
-      },
-    },
-  },
-  {
-    name: "data-og-break",
-    type: "OutgridBreak",
-    value: {
-      view: {
-        ...CHILD,
-        "margin-inline-start": VIEW_MARGIN,
-        "margin-inline-end": VIEW_MARGIN,
-      },
-      "view-start": {
-        ...CHILD,
-        "margin-inline-start": VIEW_MARGIN,
-        "margin-inline-end": REVERT,
-      },
-      "view-end": {
-        ...CHILD,
-        "margin-inline-start": REVERT,
-        "margin-inline-end": VIEW_MARGIN,
-      },
-      frame: {
-        ...CHILD,
-        "margin-inline-start": REVERT,
-        "margin-inline-end": REVERT,
-      },
-    },
-  },
-  {
-    name: "data-og-pad",
-    type: "OutgridPad",
-    value: {
-      frame: {
-        "padding-inline-start": "var(--og-frame-gap)",
-        "padding-inline-end": "var(--og-frame-gap)",
-      },
-      "frame-start": {
-        "padding-inline-start": "var(--og-frame-gap)",
-        "padding-inline-end": REVERT,
-      },
-      "frame-end": {
-        "padding-inline-start": REVERT,
-        "padding-inline-end": "var(--og-frame-gap)",
-      },
-      none: {
-        "padding-inline-start": REVERT,
-        "padding-inline-end": REVERT,
-      },
-    },
-  },
-];

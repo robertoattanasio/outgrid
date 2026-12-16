@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { writeOutgrid } from "./compile.js";
+import { writeOutgrid } from "./compiler/compile.js";
 
 const run = async () => {
   const root = process.cwd();

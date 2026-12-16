@@ -1,6 +1,6 @@
 import type { Plugin } from "vite";
 
-import { matchSource, writeOutgrid } from "./compile.js";
+import { matchSource, writeOutgrid } from "./compiler/compile.js";
 import type { OutgridConfig } from "./config.js";
 
 export const outgrid = <Breakpoint extends string | number>(config: OutgridConfig<Breakpoint>): Plugin => {

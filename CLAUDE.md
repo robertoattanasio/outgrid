@@ -13,16 +13,22 @@ Read the relevant doc before changing the package. When an attribute, a value or
 
 ```
 src/
-  config.ts      defineOutgrid and the config types, "outgrid/config"
-  compile.ts     the compiler: config and sources → CSS, types, config
-  vite.ts        the Vite plugin, "outgrid/vite"
-  cli.ts         the CLI, "npx outgrid"
+  config.ts               defineOutgrid and the config types, "outgrid/config"
+  vite.ts                 the Vite plugin, "outgrid/vite"
+  cli.ts                  the CLI, "npx outgrid"
+  compiler/
+    compile.ts            the compiler: config and sources → CSS, types, config
+    compile.helper.ts     the small pure functions it uses: reading a value, writing a rule
+    compile.constant.ts   the attributes and what each one declares, the defaults of the output
+    compile.type.ts       its internal types
 docs/
 ```
 
+The package has no `index.ts`: its three entry points sit in `src`, and `compiler/` holds what they run.
+
 ## Conventions
 
-- The compiler is one function, `writeOutgrid`; the plugin and the CLI only call it. A change to what is generated is a change to `compile.ts`.
+- The compiler is one function, `writeOutgrid`; the plugin and the CLI only call it. A change to what is generated is a change to `compile.ts`, or to `compile.constant.ts` when it is what an attribute declares.
 - The package ships no CSS and no runtime: everything is generated from the project's config, in `dist` only.
 - Attributes are prefixed `data-og`, custom properties `--og-`.
 - Everything the CSS computes with goes through custom properties: no hard-coded size in a rule.
