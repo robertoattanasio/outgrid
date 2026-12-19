@@ -2,10 +2,14 @@
 
 A layout foundation: a frame grid with full-bleed breakouts, declared in a config and compiled to static CSS, driven by data attributes. Public package on npm.
 
+## Shared rules
+
+What every package shares is written once, in `node_modules/@robertoattanasio/tools/docs/`: [code.md](./node_modules/@robertoattanasio/tools/docs/code.md), [package.md](./node_modules/@robertoattanasio/tools/docs/package.md), [release.md](./node_modules/@robertoattanasio/tools/docs/release.md). Read them first. Below, only what is true in this package.
+
 ## Docs
 
 - [README.md](./README.md): install, the two words, links to the docs.
-- [docs/](./docs/): one file per part — the config, the attributes, each attribute, the custom properties, the output, the integrations, Tailwind CSS, the migration from 1.x — plus [scripts.md](./docs/scripts.md) and [release.md](./docs/release.md).
+- [docs/](./docs/): one file per part — the config, the attributes, each attribute, the custom properties, the output, the integrations, Tailwind CSS, the migration from 1.x —.
 
 Read the relevant doc before changing the package. When an attribute, a value or a config key changes, update its doc in the same change.
 
@@ -37,4 +41,3 @@ The package has no `index.ts`: its three entry points sit in `src`, and `compile
 - Inline properties are logical: `margin-inline`, `padding-inline-start`.
 - Only the config can stop the compiler. An attribute value it can't read is skipped without a message. See [docs/attribute.md](./docs/attribute.md).
 - Written in TypeScript, built with `tsc`. Vite is an optional peer dependency.
-- No comments in the code unless asked.

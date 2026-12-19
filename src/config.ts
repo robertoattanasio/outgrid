@@ -3,8 +3,7 @@ export const defineOutgrid = <Breakpoint extends string | number>(config: Outgri
 };
 
 export type OutgridValue<Breakpoint extends string | number, Value> =
-  | Value
-  | ({ base: Value } & { [Name in Breakpoint]?: Value });
+  Value | ({ base: Value } & { [Name in Breakpoint]?: Value });
 
 export type OutgridConfig<Breakpoint extends string | number = string> = {
   breakpoint: Record<Breakpoint, string>;

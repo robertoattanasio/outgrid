@@ -61,16 +61,19 @@ const readConfig = (config: unknown): Setup => {
   const input = readRecord(config, "config");
   const frame = readRecord(input.frame, "frame");
   const gutter = readRecord(input.gutter, "gutter");
-  const breakpoint = Object.entries(readRecord(input.breakpoint, "breakpoint")).map(([name, width]): [string, string] => {
-    if (typeof width !== "string" || width === "") fail(`breakpoint.${name} must be a width, such as "768px"`);
+  const breakpoint = Object.entries(readRecord(input.breakpoint, "breakpoint")).map(
+    ([name, width]): [string, string] => {
+      if (typeof width !== "string" || width === "") fail(`breakpoint.${name} must be a width, such as "768px"`);
 
-    return [name, width as string];
-  });
+      return [name, width as string];
+    },
+  );
   const name = breakpoint.map(([key]) => key);
 
   if (name.includes("base")) fail(`"base" is reserved: a breakpoint can't be named base`);
   if (name.some((key) => /[\s:"]/.test(key))) fail(`a breakpoint name can't contain spaces, colons or quotes`);
-  if (!Array.isArray(input.source) || input.source.length === 0) fail(`source is required: the globs of the files to read`);
+  if (!Array.isArray(input.source) || input.source.length === 0)
+    fail(`source is required: the globs of the files to read`);
 
   return {
     breakpoint,
@@ -201,7 +204,9 @@ const compileCss = (setup: Setup, usage: Usage[]) => {
 
 const compileConfig = (setup: Setup) => {
   const breakpoint = setup.breakpoint.map(([name, width]) => `    ${JSON.stringify(name)}: ${JSON.stringify(width)},`);
-  const mediaLine = setup.breakpoint.map(([name, width]) => `    ${JSON.stringify(name)}: ${JSON.stringify(query(width))},`);
+  const mediaLine = setup.breakpoint.map(
+    ([name, width]) => `    ${JSON.stringify(name)}: ${JSON.stringify(query(width))},`,
+  );
 
   return [
     `export const ${setup.output.name} = {`,

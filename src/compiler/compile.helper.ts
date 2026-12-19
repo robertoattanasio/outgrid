@@ -2,7 +2,8 @@ import type { Declaration, Setup } from "./compile.type.js";
 
 export const readFile = (value: unknown, key: string, fallback: string) => {
   if (value === undefined) return fallback;
-  if (typeof value !== "string" || value === "") fail(`${key} must be the path of a file, such as "src/gen/outgrid.css"`);
+  if (typeof value !== "string" || value === "")
+    fail(`${key} must be the path of a file, such as "src/gen/outgrid.css"`);
 
   return value as string;
 };
@@ -10,13 +11,15 @@ export const readFile = (value: unknown, key: string, fallback: string) => {
 export const readFree = (value: string) => {
   if (!/^[^;{}"'`]+$/.test(value)) return false;
 
-  return value.split("").reduce((depth, char) => {
-    if (depth < 0) return depth;
-    if (char === "(") return depth + 1;
-    if (char === ")") return depth - 1;
+  return (
+    value.split("").reduce((depth, char) => {
+      if (depth < 0) return depth;
+      if (char === "(") return depth + 1;
+      if (char === ")") return depth - 1;
 
-    return depth;
-  }, 0) === 0;
+      return depth;
+    }, 0) === 0
+  );
 };
 
 export const readLine = (value: string) => {
