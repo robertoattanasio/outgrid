@@ -1,5 +1,11 @@
 # outgrid
 
+## 2.0.2
+
+### Patch Changes
+
+- 2c5f0ce: Shared tooling: the scripts, the Prettier and ESLint configs and the release workflow now come from `@robertoattanasio/tools`.
+
 ## 2.0.1
 
 ### Patch Changes
