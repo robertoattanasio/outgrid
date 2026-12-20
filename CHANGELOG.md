@@ -1,5 +1,11 @@
 # outgrid
 
+## 2.0.3
+
+### Patch Changes
+
+- e1cec33: Docs: the rules for agents move to `AGENTS.md`, and the README links the contributing guide.
+
 ## 2.0.2
 
 ### Patch Changes
