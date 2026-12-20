@@ -61,6 +61,10 @@ Two words name the two widths Outgrid works with. The **frame** is the readable 
 - [Tailwind CSS](./docs/tailwind.md)
 - [Migration from 1.x](./docs/migration.md)
 
+## Contributing
+
+See the [contributing guide](https://github.com/robertoattanasio/.github/blob/master/CONTRIBUTING.md): how to report a bug, write an issue and submit a pull request.
+
 ## License
 
 [MIT](./LICENSE)
